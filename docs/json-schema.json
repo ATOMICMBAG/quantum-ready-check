@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quantum-ready-check JSON output (schema_version 1)",
+  "type": "object",
+  "required": ["schema_version", "tool", "target", "checks", "proxy", "summary", "disclaimer"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {"name": {"const": "quantum-ready-check"}, "version": {"type": "string"}}
+    },
+    "target": {
+      "type": "object",
+      "required": ["input", "host", "ip", "ip_version", "private_address"],
+      "properties": {
+        "input": {"type": "string"},
+        "host": {"type": ["string", "null"], "description": "ASCII host name, or null when the target was an IP address"},
+        "ip": {"type": "string", "description": "The one address that was tested"},
+        "ip_version": {"enum": [4, 6]},
+        "private_address": {"type": "boolean"}
+      }
+    },
+    "checks": {
+      "type": "object",
+      "required": ["tls", "ssh"],
+      "properties": {
+        "tls": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/tls"}], "description": "null when skipped with --skip-tls"},
+        "ssh": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ssh"}], "description": "null when skipped with --skip-ssh"}
+      }
+    },
+    "proxy": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/proxy"}], "description": "null when the TLS check did not run or the port was unreachable"},
+    "summary": {
+      "type": "object",
+      "required": ["exit_code", "time_limit_reached"],
+      "properties": {"exit_code": {"enum": [0, 1, 2]}, "time_limit_reached": {"type": "boolean"}}
+    },
+    "disclaimer": {"type": "string"}
+  },
+  "$defs": {
+    "status": {"enum": ["pq_hybrid_negotiated", "pq_hybrid_supported", "not_supported", "unreachable", "error"]},
+    "tls": {
+      "type": "object",
+      "required": ["status", "reason", "port", "preferred", "selected_group", "probes", "tls_version", "cipher", "openssl_cross_check"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "reason": {"type": ["string", "null"]},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "preferred": {"type": ["boolean", "null"], "description": "true when the hybrid group was chosen first in the preference probe"},
+        "selected_group": {"type": ["string", "null"]},
+        "probes": {
+          "type": "object",
+          "properties": {"hybrid_only": {"type": ["string", "null"]}, "control_x25519": {"type": ["string", "null"]}}
+        },
+        "tls_version": {"type": ["string", "null"]},
+        "cipher": {"type": ["string", "null"]},
+        "openssl_cross_check": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {
+                "path": {"type": "string"},
+                "version": {"type": "string"},
+                "negotiated_group": {"type": ["string", "null"]},
+                "matches_probe": {"type": ["boolean", "null"]},
+                "note": {"type": ["string", "null"]}
+              }
+            }
+          ]
+        },
+        "detail": {"type": "string"}
+      }
+    },
+    "ssh": {
+      "type": "object",
+      "required": ["status", "reason", "port", "banner", "software", "openssh_version", "pq_methods_offered", "pq_method_listed_first", "kex_algorithms", "note"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "reason": {"type": ["string", "null"]},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "banner": {"type": ["string", "null"]},
+        "software": {"type": ["string", "null"]},
+        "openssh_version": {"type": ["string", "null"]},
+        "pq_methods_offered": {"type": "array", "items": {"type": "string"}},
+        "pq_method_listed_first": {"type": ["boolean", "null"]},
+        "kex_algorithms": {"type": "array", "items": {"type": "string"}, "maxItems": 64},
+        "note": {"type": "string"},
+        "detail": {"type": "string"}
+      }
+    },
+    "proxy": {
+      "type": "object",
+      "required": ["checked", "provider", "evidence", "http_status", "server_header", "error"],
+      "properties": {
+        "checked": {"type": "boolean"},
+        "provider": {"enum": ["cloudflare", null]},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "http_status": {"type": ["integer", "null"]},
+        "server_header": {"type": ["string", "null"]},
+        "error": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

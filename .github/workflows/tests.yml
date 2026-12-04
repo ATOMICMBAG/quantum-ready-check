@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Install test tool
+        run: python -m pip install pytest
+      - name: Run tests (no internet needed)
+        run: python -m pytest -q
+
+  package:
+    name: Install and single-file build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Single file is up to date
+        run: python tools/build_single_file.py --check
+      - name: pip install works and the commands exist
+        run: |
+          python -m pip install .
+          quantum-ready-check --version
+          pq-check --help
+      - name: Single file runs
+        run: python quantum_ready_check.py --version

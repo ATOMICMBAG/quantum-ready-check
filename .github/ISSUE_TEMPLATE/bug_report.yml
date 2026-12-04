@@ -1,0 +1,38 @@
+name: Bug report
+description: The tool shows a wrong result, crashes, or is confusing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please do not include passwords or other secrets.
+        If you think this is a **security** problem, use the private "Report a vulnerability" button instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The command you ran and its output. Run again with `--debug` if there was an error. You may replace your host name with example.org.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `quantum-ready-check --version`
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Python and operating system
+      placeholder: "Python 3.12, Windows 11"
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+name: Idea or question
+description: A new idea, a better explanation, or a question about the results.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help you?
+      description: Please describe the problem first, then your idea. Remember that the tool stays small, uses only the standard library, and does not scan.
+    validations:
+      required: true
